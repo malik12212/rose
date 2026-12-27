@@ -31,21 +31,20 @@ video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:
 <main>
 <header><div><span id="title"></span><span id="cursor">|</span></div><button id="sound" type="button" aria-label="Выключить музыку" title="Музыка">♫</button></header>
 <section class="stage" aria-label="Анимированный букет цветов">
-<video id="bouquet" src="bouquet.mp4" poster="bouquet-poster.jpg" muted playsinline preload="auto" aria-label="Анимированный букет цветов"></video>
+<video id="bouquet" src="bouquet-ios.mp4" poster="bouquet-poster.jpg" playsinline webkit-playsinline preload="auto" aria-label="Анимированный букет цветов"></video>
 <button id="open" type="button">Открыть букет 🌸</button>
-<div id="hint">Нажми, чтобы открыть и включить музыку</div>
+<div id="hint">Нажми, если музыка не запустилась</div>
 </section>
 <section class="editor" aria-label="Печатающийся код">
 <div class="bar"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="file">bouquet.py — main()</span></div>
 <div class="code" id="code" aria-hidden="true"></div>
 </section>
 </main>
-<audio id="music" src="music-clip.mp3" preload="auto"></audio>
 <script>
 'use strict';
 const app=window.Telegram?.WebApp;
 try{if(app?.initData){app.ready();app.expand();app.setHeaderColor('#080808');app.setBackgroundColor('#080808');const v=()=>document.documentElement.style.setProperty('--app-height',app.viewportStableHeight+'px');v();app.onEvent('viewportChanged',v)}}catch(e){}
-const video=document.querySelector('#bouquet'),music=document.querySelector('#music'),openButton=document.querySelector('#open'),hint=document.querySelector('#hint'),sound=document.querySelector('#sound'),title=document.querySelector('#title'),code=document.querySelector('#code');
+const video=document.querySelector('#bouquet'),openButton=document.querySelector('#open'),hint=document.querySelector('#hint'),sound=document.querySelector('#sound'),title=document.querySelector('#title'),code=document.querySelector('#code');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lines=['from math import sin, cos, pi','from bouquet import Petal, Flower, Butterfly','','MESSAGE = "для тебя"','FLOWERS = ["rose", "lily"]','','def build_bouquet(seed):','    flowers = []','    for kind in FLOWERS:','        petals = Petal.sample(kind, seed)','        flower = Flower(kind, petals)','        flowers.append(flower)','    return arrange(flowers, spiral=True)','','def reveal(points, time):','    radius = smoothstep(0, 3.2, time)','    for point in points:','        if point.distance < radius:','            yield point.with_glow(time)','','def render(scene, t):','    scene.rotate(angle=t * 0.18)','    scene.camera.dolly(sin(t * 0.5))','    for butterfly in scene.butterflies:','        butterfly.flutter(t)','    return scene.draw(mode="ascii")','','def main():','    bouquet = build_bouquet(seed=27)','    scene = Scene(bouquet)','    scene.add(Butterfly(color="blue"))','    while scene.active:','        t = scene.elapsed()','        render(scene, t)','        scene.present()','','if __name__ == "__main__":','    main()'];
 const total=lines.reduce((s,l)=>s+l.length+1,0);let last=-1,lt=-1;
@@ -53,12 +52,40 @@ function syntax(s){const el=document.createElement('span');el.className='src';fo
 function render(t){const text='Для тебя:';const count=Math.min(text.length,Math.floor(t*13));if(count!==lt){title.textContent=text.slice(0,count);lt=count}const p=Math.min(total,Math.floor(t*total/14.2));if(p===last)return;last=p;let remain=p,i=0,rows=[];for(const line of lines){if(remain<0)break;rows.push([++i,line.slice(0,remain)]);remain-=line.length+1}const visible=Math.floor(code.clientHeight/(parseFloat(getComputedStyle(code).fontSize)*1.55));code.replaceChildren();for(const[n,s]of rows.slice(-Math.max(3,visible))){const row=document.createElement('div');row.className='line';const num=document.createElement('span');num.className='num';num.textContent=String(n).padStart(2,'0');row.append(num,syntax(s));code.append(row)}}
 function tick(){render(video.currentTime);requestAnimationFrame(tick)}
 let started=false;
-async function startExperience(){if(started){if(video.paused){try{await video.play()}catch(e){}}return}started=true;openButton.hidden=true;hint.hidden=true;video.currentTime=0;music.currentTime=0;music.volume=.7;const results=await Promise.allSettled([video.play(),music.play()]);if(results[1].status==='rejected'){sound.textContent='♫';hint.textContent='Нажми ♫, чтобы включить музыку';hint.hidden=false;}}
+function refreshSound(){
+  sound.textContent=video.muted?'♪':'♫';
+  sound.setAttribute('aria-label',video.muted?'Включить музыку':'Выключить музыку');
+}
+function startExperience(){
+  if(video.ended)video.currentTime=0;
+  video.muted=false;refreshSound();
+  // Call play directly in the tap handler when automatic playback is blocked.
+  video.play().catch(()=>{
+    if(!started||video.paused){
+      openButton.hidden=false;
+      hint.textContent='Нажми, чтобы открыть букет со звуком';
+      hint.hidden=false;
+    }
+  });
+}
+video.addEventListener('playing',()=>{
+  started=true;openButton.hidden=true;hint.hidden=true;refreshSound();
+});
+video.addEventListener('error',()=>{
+  hint.textContent='Не удалось загрузить видео. Попробуй открыть ещё раз.';
+  hint.hidden=false;
+});
 openButton.addEventListener('click',startExperience);
-video.addEventListener('click',()=>{if(!started)startExperience();else if(video.paused)video.play().catch(()=>{});else video.pause()});
-sound.addEventListener('click',async()=>{if(music.paused){try{await music.play();sound.textContent='♫'}catch(e){hint.textContent='Не удалось включить музыку';hint.hidden=false}}else{music.pause();sound.textContent='♪'}});
-video.addEventListener('ended',()=>{video.currentTime=0;video.pause()});
-if(reduce){video.pause();openButton.textContent='Открыть букет 🌸'}
+video.addEventListener('click',()=>{
+  if(video.paused||video.ended)startExperience();
+  else video.pause();
+});
+sound.addEventListener('click',()=>{
+  if(!started||video.paused||video.ended){startExperience();return}
+  video.muted=!video.muted;refreshSound();
+});
+video.addEventListener('ended',()=>{openButton.textContent='Посмотреть ещё раз 🌸';openButton.hidden=false;});
+if(!reduce)startExperience();
 requestAnimationFrame(tick);
 </script>
 </body>
