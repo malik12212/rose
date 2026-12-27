@@ -24,16 +24,21 @@ video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:
 .kw{color:#c994bc}.str{color:#c7b6a4}.number{color:#c7b58d}
 @media(min-width:700px){main{border-left:1px solid #151115;border-right:1px solid #151115}}
 @media(prefers-reduced-motion:reduce){#cursor{animation:none}}
+
+main.intro header,main.intro .editor{display:none}
+main.intro video{opacity:0;pointer-events:none}
+main.intro #open{font-family:system-ui,-apple-system,sans-serif;font-size:24px;letter-spacing:0.01em;line-height:1.6;border:0;border-radius:0;background:transparent;box-shadow:none;padding:22px 34px;color:#f8e9ef}
+@media(min-width:700px){main.intro{border:0}}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
-<main>
+<main class="intro">
 <header><div><span id="title"></span><span id="cursor">|</span></div><button id="sound" type="button" aria-label="Выключить музыку" title="Музыка">♫</button></header>
 <section class="stage" aria-label="Анимированный букет цветов">
 <video id="bouquet" src="bouquet-ios.mp4" poster="bouquet-poster.jpg" playsinline webkit-playsinline preload="auto" aria-label="Анимированный букет цветов"></video>
-<button id="open" type="button">Открыть букет 🌸</button>
-<div id="hint">Нажми, если музыка не запустилась</div>
+<button id="open" type="button">нажми 🌺</button>
+<div id="hint" hidden></div>
 </section>
 <section class="editor" aria-label="Печатающийся код">
 <div class="bar"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="file">bouquet.py — main()</span></div>
@@ -69,7 +74,7 @@ function startExperience(){
   });
 }
 video.addEventListener('playing',()=>{
-  started=true;openButton.hidden=true;hint.hidden=true;refreshSound();
+  started=true;document.querySelector('main').classList.remove('intro');openButton.hidden=true;hint.hidden=true;refreshSound();
 });
 video.addEventListener('error',()=>{
   hint.textContent='Не удалось загрузить видео. Попробуй открыть ещё раз.';
@@ -85,7 +90,7 @@ sound.addEventListener('click',()=>{
   video.muted=!video.muted;refreshSound();
 });
 video.addEventListener('ended',()=>{openButton.textContent='Посмотреть ещё раз 🌸';openButton.hidden=false;});
-if(!reduce)startExperience();
+// Wait for an intentional tap to begin the surprise and its soundtrack.
 requestAnimationFrame(tick);
 </script>
 </body>
