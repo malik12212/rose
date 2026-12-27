@@ -1,97 +1,74 @@
 <!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#080808">
-<title>Для тебя 🌸</title>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808"><title>Для тебя 🌺</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#080808;color:#ddd;overflow:hidden}body{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;-webkit-tap-highlight-color:transparent}
-main{width:100%;height:100dvh;height:var(--app-height,100dvh);max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:#080808;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
-header{height:44px;flex-shrink:0;display:grid;place-items:center;position:relative;font-size:15px;letter-spacing:.015em;color:#e7d9de}
-#cursor{color:#f5c2d3;animation:blink 1s step-end infinite}@keyframes blink{50%{opacity:0}}
-button{font:inherit;color:#f1dce4;background:transparent;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#sound{position:absolute;right:9px;top:3px;padding:8px;font-size:18px}button:focus-visible{outline:1px solid #dcb4c5;outline-offset:3px}
-.stage{flex:1;min-height:0;position:relative;display:grid;place-items:center;overflow:hidden;background:#080808}
-video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;cursor:pointer}
-#open{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(22,12,17,.92);border:1px solid #c69aac;border-radius:28px;padding:14px 25px;color:#fff4f8;font-size:15px;box-shadow:0 0 28px rgba(205,145,171,.22);white-space:nowrap}
-#hint{position:absolute;z-index:2;bottom:12px;left:0;right:0;text-align:center;color:#c5aab5;font:11px system-ui,sans-serif;pointer-events:none}
-.editor{flex:0 0 clamp(155px,35%,290px);min-height:0;border-top:1px solid #282128;background:#0a090c;overflow:hidden;position:relative}
-.bar{height:28px;display:flex;align-items:center;padding:0 12px;gap:6px;color:#9f949f;font-size:10px}
-.dot{width:7px;height:7px;display:block;border-radius:50%}.red{background:#ff675f}.yellow{background:#e5b34a}.green{background:#58ad72}.file{margin-left:7px}
-.code{height:calc(100% - 28px);overflow:hidden;padding:7px 8px 8px 0;font-size:clamp(9px,2.1vw,12px);line-height:1.55;mask-image:linear-gradient(to bottom,transparent 0%,black 6%,black 100%)}
-.line{display:flex;min-height:1.55em}.num{flex:0 0 38px;text-align:right;padding-right:10px;color:#4e4b54;user-select:none}.src{white-space:pre;color:#a6a4ad;overflow:hidden}
-.kw{color:#c994bc}.str{color:#c7b6a4}.number{color:#c7b58d}
-@media(min-width:700px){main{border-left:1px solid #151115;border-right:1px solid #151115}}
-@media(prefers-reduced-motion:reduce){#cursor{animation:none}}
-
-main.intro header,main.intro .editor{display:none}
-main.intro video{opacity:0;pointer-events:none}
-main.intro #open{font-family:system-ui,-apple-system,sans-serif;font-size:24px;letter-spacing:0.01em;line-height:1.6;border:0;border-radius:0;background:transparent;box-shadow:none;padding:22px 34px;color:#f8e9ef}
-@media(min-width:700px){main.intro{border:0}}
-</style>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-</head>
-<body>
-<main class="intro">
-<header><div><span id="title"></span><span id="cursor">|</span></div><button id="sound" type="button" aria-label="Выключить музыку" title="Музыка">♫</button></header>
-<section class="stage" aria-label="Анимированный букет цветов">
-<video id="bouquet" src="bouquet-ios.mp4" poster="bouquet-poster.jpg" playsinline webkit-playsinline preload="auto" aria-label="Анимированный букет цветов"></video>
-<button id="open" type="button">нажми 🌺</button>
-<div id="hint" hidden></div>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080808;color:#eadde1}
+body{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;-webkit-tap-highlight-color:transparent}
+main{width:100%;height:100vh;height:100dvh;height:var(--app-height,100dvh);max-width:620px;margin:auto;display:flex;flex-direction:column;position:relative;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden}
+header{height:60px;flex-shrink:0;display:grid;place-items:center;position:relative;opacity:0;transform:translateY(-8px);transition:opacity 1.6s ease .9s,transform 1.6s ease .9s}
+#title{font-family:Georgia,'Times New Roman',serif;font-size:23px;font-weight:400;font-style:italic;letter-spacing:.045em;color:#eedce3}
+button{color:inherit;font:inherit;cursor:pointer;background:none;border:0;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:1px solid #dcb4c5;outline-offset:3px}
+#sound{position:absolute;right:13px;top:15px;padding:8px;font-size:19px;color:#c5aeb9}
+.stage{flex:1;min-height:0;position:relative;display:grid;place-items:center;overflow:hidden}
+video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;opacity:0;transform:scale(.965);transition:opacity 1.7s ease .1s,transform 3s cubic-bezier(.16,1,.3,1)}
+.editor{flex:0 0 clamp(124px,24%,210px);min-height:0;border-top:1px solid #2a1e24;background:#0a090b;opacity:0;transform:translateY(12px);transition:opacity 1.8s ease 1.3s,transform 1.8s ease 1.3s;overflow:hidden}
+.bar{height:27px;display:flex;align-items:center;padding:0 18px;gap:7px;color:#776c73;font-size:10px}
+.dot{width:5px;height:5px;display:block;border-radius:50%;background:#74535e}
+.file{margin-left:5px} #replay{margin-left:auto;font-size:10px;color:#ebc8d4;padding:6px}
+.code{height:calc(100% - 27px);overflow:hidden;padding:5px 12px 12px 0;font-size:clamp(9px,2.1vw,12px);line-height:1.55;mask-image:linear-gradient(to bottom,transparent 0%,black 11%,black 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,black 11%,black 100%)}
+.line{display:flex;min-height:1.55em}.num{flex:0 0 34px;text-align:right;padding-right:10px;color:#52484f;user-select:none}.src{white-space:pre;color:#a6a0a9;overflow:hidden}
+.kw{color:#ca94b1}.str{color:#d6bea6}.number{color:#bfac91}
+main.revealed header,main.revealed .editor{opacity:1;transform:translateY(0)}
+main.revealed video{opacity:1;transform:scale(1)}
+#intro{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#080808;transition:opacity 1.05s cubic-bezier(.32,.08,.2,1);padding:24px;opacity:1}
+#intro .word{font-family:Georgia,'Times New Roman',serif;font-size:clamp(28px,6.8vw,40px);font-style:italic;letter-spacing:.055em;font-weight:400;color:#f1d7e1;text-shadow:0 0 26px #aa58634d;animation:breathe 3.8s ease-in-out infinite;transition:opacity .55s ease,transform .85s ease}
+@keyframes breathe{0%,100%{opacity:.79;transform:scale(.985)}50%{opacity:1;transform:scale(1.015)}}
+#intro.leaving{opacity:0;pointer-events:none}
+#intro.leaving .word{animation:none;opacity:0;transform:scale(.93)}
+#hint{position:absolute;z-index:6;left:20px;right:20px;bottom:15%;text-align:center;font:12px system-ui;color:#b8a0aa}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+</style><script src="https://telegram.org/js/telegram-web-app.js"></script></head>
+<body><main id="gift">
+<header><div id="title"></div><button id="sound" type="button" aria-label="Выключить музыку">♫</button></header>
+<section class="stage" aria-label="Анимированный букет">
+<video id="bouquet" src="bouquet-smooth.mp4" playsinline webkit-playsinline preload="auto"></video>
 </section>
 <section class="editor" aria-label="Печатающийся код">
-<div class="bar"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="file">bouquet.py — main()</span></div>
-<div class="code" id="code" aria-hidden="true"></div>
+<div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="file">bouquet.py</span><button id="replay" hidden>Ещё раз ↻</button></div><div class="code" id="code" aria-hidden="true"></div>
 </section>
-</main>
-<script>
+<button id="intro" type="button"><span class="word">нажми 🌺</span></button>
+<div id="hint" hidden role="status"></div>
+</main><script>
 'use strict';
 const app=window.Telegram?.WebApp;
-try{if(app?.initData){app.ready();app.expand();app.setHeaderColor('#080808');app.setBackgroundColor('#080808');const v=()=>document.documentElement.style.setProperty('--app-height',app.viewportStableHeight+'px');v();app.onEvent('viewportChanged',v)}}catch(e){}
-const video=document.querySelector('#bouquet'),openButton=document.querySelector('#open'),hint=document.querySelector('#hint'),sound=document.querySelector('#sound'),title=document.querySelector('#title'),code=document.querySelector('#code');
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+try{if(app){app.ready();app.expand();app.setHeaderColor('#080808');app.setBackgroundColor('#080808');const v=()=>document.documentElement.style.setProperty('--app-height',app.viewportStableHeight+'px');v();app.onEvent('viewportChanged',v)}}catch(e){}
+const main=document.querySelector('#gift'),video=document.querySelector('#bouquet'),intro=document.querySelector('#intro'),hint=document.querySelector('#hint'),sound=document.querySelector('#sound'),title=document.querySelector('#title'),code=document.querySelector('#code'),replay=document.querySelector('#replay');
 const lines=['from math import sin, cos, pi','from bouquet import Petal, Flower, Butterfly','','MESSAGE = "для тебя"','FLOWERS = ["rose", "lily"]','','def build_bouquet(seed):','    flowers = []','    for kind in FLOWERS:','        petals = Petal.sample(kind, seed)','        flower = Flower(kind, petals)','        flowers.append(flower)','    return arrange(flowers, spiral=True)','','def reveal(points, time):','    radius = smoothstep(0, 3.2, time)','    for point in points:','        if point.distance < radius:','            yield point.with_glow(time)','','def render(scene, t):','    scene.rotate(angle=t * 0.18)','    scene.camera.dolly(sin(t * 0.5))','    for butterfly in scene.butterflies:','        butterfly.flutter(t)','    return scene.draw(mode="ascii")','','def main():','    bouquet = build_bouquet(seed=27)','    scene = Scene(bouquet)','    scene.add(Butterfly(color="blue"))','    while scene.active:','        t = scene.elapsed()','        render(scene, t)','        scene.present()','','if __name__ == "__main__":','    main()'];
 const total=lines.reduce((s,l)=>s+l.length+1,0);let last=-1,lt=-1;
 function syntax(s){const el=document.createElement('span');el.className='src';for(const p of s.split(/("[^"]*"|\b(?:def|return|for|in|import|from|while|if|yield|True)\b|\b\d+(?:\.\d+)?\b)/g)){const n=document.createElement('span');n.textContent=p;if(p.startsWith('"'))n.className='str';else if(/^(def|return|for|in|import|from|while|if|yield|True)$/.test(p))n.className='kw';else if(/^\d/.test(p))n.className='number';el.append(n)}return el}
-function render(t){const text='Для тебя:';const count=Math.min(text.length,Math.floor(t*13));if(count!==lt){title.textContent=text.slice(0,count);lt=count}const p=Math.min(total,Math.floor(t*total/14.2));if(p===last)return;last=p;let remain=p,i=0,rows=[];for(const line of lines){if(remain<0)break;rows.push([++i,line.slice(0,remain)]);remain-=line.length+1}const visible=Math.floor(code.clientHeight/(parseFloat(getComputedStyle(code).fontSize)*1.55));code.replaceChildren();for(const[n,s]of rows.slice(-Math.max(3,visible))){const row=document.createElement('div');row.className='line';const num=document.createElement('span');num.className='num';num.textContent=String(n).padStart(2,'0');row.append(num,syntax(s));code.append(row)}}
+function render(t){const text='Для тебя';const count=Math.min(text.length,Math.floor(Math.max(0,t-1.6)*8));if(count!==lt){title.textContent=text.slice(0,count);lt=count}const p=Math.min(total,Math.floor(Math.max(0,t-1.6)*total/18));if(p===last)return;last=p;let remain=p,i=0,rows=[];for(const line of lines){if(remain<0)break;rows.push([++i,line.slice(0,remain)]);remain-=line.length+1}const visible=Math.floor(code.clientHeight/(parseFloat(getComputedStyle(code).fontSize)*1.55));code.replaceChildren();for(const[n,s]of rows.slice(-Math.max(3,visible))){const row=document.createElement('div');row.className='line';const num=document.createElement('span');num.className='num';num.textContent=String(n).padStart(2,'0');row.append(num,syntax(s));code.append(row)}}
 function tick(){render(video.currentTime);requestAnimationFrame(tick)}
+
 let started=false;
-function refreshSound(){
-  sound.textContent=video.muted?'♪':'♫';
-  sound.setAttribute('aria-label',video.muted?'Включить музыку':'Выключить музыку');
-}
-function startExperience(){
-  if(video.ended)video.currentTime=0;
+function refreshSound(){sound.textContent=video.muted?'♪':'♫';sound.setAttribute('aria-label',video.muted?'Включить музыку':'Выключить музыку')}
+function start(){
+  hint.hidden=true;
   video.muted=false;refreshSound();
-  // Call play directly in the tap handler when automatic playback is blocked.
-  video.play().catch(()=>{
-    if(!started||video.paused){
-      openButton.hidden=false;
-      hint.textContent='Нажми, чтобы открыть букет со звуком';
-      hint.hidden=false;
-    }
-  });
+  if(video.ended){video.currentTime=0;last=-1;lt=-1;replay.hidden=true;}
+  video.play().catch(()=>{hint.hidden=false;hint.textContent='Нажми ещё раз, чтобы включить букет';});
 }
+intro.addEventListener('click',start);
 video.addEventListener('playing',()=>{
-  started=true;document.querySelector('main').classList.remove('intro');openButton.hidden=true;hint.hidden=true;refreshSound();
+  hint.hidden=true;replay.hidden=true;
+  if(!started){started=true;main.classList.add('revealed');intro.classList.add('leaving');intro.tabIndex=-1;setTimeout(()=>{intro.hidden=true},1200);}
 });
-video.addEventListener('error',()=>{
-  hint.textContent='Не удалось загрузить видео. Попробуй открыть ещё раз.';
-  hint.hidden=false;
-});
-openButton.addEventListener('click',startExperience);
-video.addEventListener('click',()=>{
-  if(video.paused||video.ended)startExperience();
-  else video.pause();
-});
-sound.addEventListener('click',()=>{
-  if(!started||video.paused||video.ended){startExperience();return}
-  video.muted=!video.muted;refreshSound();
-});
-video.addEventListener('ended',()=>{openButton.textContent='Посмотреть ещё раз 🌸';openButton.hidden=false;});
-// Wait for an intentional tap to begin the surprise and its soundtrack.
+video.addEventListener('error',()=>{hint.hidden=false;hint.textContent='Не удалось загрузить видео. Попробуй ещё раз.';});
+video.addEventListener('ended',()=>{replay.hidden=false;});
+replay.addEventListener('click',start);
+sound.addEventListener('click',()=>{video.muted=!video.muted;refreshSound();});
 requestAnimationFrame(tick);
-</script>
-</body>
-</html>
+</script></body></html>
