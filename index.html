@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>Для тебя 🌸</title>
+<!-- Visual animation source: halilcolak.dev; supplied reference video. -->
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#080808;color:#ddd;overflow:hidden}body{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;-webkit-tap-highlight-color:transparent}
+main{width:100%;height:100dvh;height:var(--app-height,100dvh);max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:#080808;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+header{height:44px;flex-shrink:0;display:grid;place-items:center;position:relative;font-size:15px;letter-spacing:.015em;color:#e7d9de}
+#cursor{color:#f5c2d3;animation:blink 1s step-end infinite}@keyframes blink{50%{opacity:0}}
+button{font:inherit;color:#d4a9b5;background:transparent;border:0;cursor:pointer}
+#replay{position:absolute;right:9px;top:3px;padding:8px;font-size:21px}
+#replay:focus-visible,#play:focus-visible{outline:1px solid #dcb4c5;outline-offset:3px}
+.stage{flex:1;min-height:0;position:relative;display:grid;place-items:center;overflow:hidden;background:#080808}
+video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;cursor:pointer}
+#play{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(22,12,17,.88);border:1px solid #a87b8d;border-radius:26px;padding:12px 23px;color:#fff4f8;font-size:15px}
+[hidden]{display:none!important}
+.editor{flex:0 0 clamp(155px,35%,290px);min-height:0;border-top:1px solid #282128;background:#0a090c;overflow:hidden;position:relative}
+.bar{height:28px;display:flex;align-items:center;padding:0 12px;gap:6px;color:#9f949f;font-size:10px}
+.dot{width:7px;height:7px;display:block;border-radius:50%}.red{background:#ff675f}.yellow{background:#e5b34a}.green{background:#58ad72}.file{margin-left:7px}
+.code{height:calc(100% - 28px);overflow:hidden;padding:7px 8px 8px 0;font-size:clamp(9px,2.1vw,12px);line-height:1.55;mask-image:linear-gradient(to bottom,transparent 0%,black 6%,black 100%)}
+.line{display:flex;min-height:1.55em}.num{flex:0 0 38px;text-align:right;padding-right:10px;color:#4e4b54;user-select:none}.src{white-space:pre;color:#a6a4ad;overflow:hidden}
+.kw{color:#c994bc}.str{color:#c7b6a4}.number{color:#c7b58d}.comment{color:#747b75}
+@media(min-width:700px){main{border-left:1px solid #151115;border-right:1px solid #151115}}
+@media(prefers-reduced-motion:reduce){#cursor{animation:none}}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<main>
+<header><div><span id="title"></span><span id="cursor">|</span></div><button id="replay" type="button" aria-label="Повторить анимацию" title="Повторить анимацию">↻</button></header>
+<section class="stage" aria-label="Анимированный букет цветов">
+<video id="bouquet" src="bouquet.mp4" poster="bouquet-poster.jpg" muted playsinline autoplay preload="auto" aria-label="Букет роз и лилий раскрывается, вращается, приближается; вокруг летают бабочки. Автор видео halilcolak.dev"></video>
+<button id="play" type="button" hidden>Открыть 🌸</button>
+</section>
+<section class="editor" aria-label="Печатающийся код">
+<div class="bar"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="file">bouquet.py — main()</span></div>
+<div class="code" id="code" aria-hidden="true"></div>
+</section>
+</main>
+<script>
+'use strict';
+const app=window.Telegram?.WebApp;
+try{if(app?.initData){app.ready();app.expand();app.setHeaderColor('#080808');app.setBackgroundColor('#080808');const v=()=>document.documentElement.style.setProperty('--app-height',app.viewportStableHeight+'px');v();app.onEvent('viewportChanged',v)}}catch(e){}
+const video=document.querySelector('#bouquet'),play=document.querySelector('#play'),title=document.querySelector('#title'),code=document.querySelector('#code');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lines=[
+'from math import sin, cos, pi',
+'from bouquet import Petal, Flower, Butterfly',
+'',
+'MESSAGE = "для тебя"','FLOWERS = ["rose", "lily"]',
+'',
+'def build_bouquet(seed):','    flowers = []','    for kind in FLOWERS:','        petals = Petal.sample(kind, seed)','        flower = Flower(kind, petals)','        flowers.append(flower)','    return arrange(flowers, spiral=True)',
+'',
+'def reveal(points, time):','    radius = smoothstep(0, 3.2, time)','    for point in points:','        if point.distance < radius:','            yield point.with_glow(time)',
+'',
+'def render(scene, t):','    scene.rotate(angle=t * 0.18)','    scene.camera.dolly(sin(t * 0.5))','    for butterfly in scene.butterflies:','        butterfly.flutter(t)','    return scene.draw(mode="ascii")',
+'',
+'def main():','    bouquet = build_bouquet(seed=27)','    scene = Scene(bouquet)','    scene.add(Butterfly(color="blue"))','    while scene.active:','        t = scene.elapsed()','        render(scene, t)','        scene.present()',
+'',
+'if __name__ == "__main__":','    main()'
+];
+const total=lines.reduce((s,l)=>s+l.length+1,0);let last=-1,lt=-1;
+function syntax(s){const el=document.createElement('span');el.className='src';for(const p of s.split(/("[^"]*"|\b(?:def|return|for|in|import|from|while|if|yield|True)\b|\b\d+(?:\.\d+)?\b)/g)){const n=document.createElement('span');n.textContent=p;if(p.startsWith('"'))n.className='str';else if(/^(def|return|for|in|import|from|while|if|yield|True)$/.test(p))n.className='kw';else if(/^\d/.test(p))n.className='number';el.append(n)}return el}
+function render(t){const text='Для тебя:';const count=Math.min(text.length,Math.floor(t*13));if(count!==lt){title.textContent=text.slice(0,count);lt=count}
+const p=Math.min(total,Math.floor(t*total/14.2));if(p===last)return;last=p;let remain=p,i=0,rows=[];
+for(const line of lines){if(remain<0)break;rows.push([++i,line.slice(0,remain)]);remain-=line.length+1}
+let visible=Math.floor(code.clientHeight/(parseFloat(getComputedStyle(code).fontSize)*1.55));
+code.replaceChildren();for(const[n,s]of rows.slice(-Math.max(3,visible))){const row=document.createElement('div');row.className='line';const num=document.createElement('span');num.className='num';num.textContent=String(n).padStart(2,'0');row.append(num,syntax(s));code.append(row)}}
+function tick(){render(video.currentTime);requestAnimationFrame(tick)}
+function start(){video.muted=true;video.currentTime=0;last=lt=-1;render(0);const p=video.play();if(p)p.then(()=>{play.hidden=true}).catch(()=>{play.hidden=false})}
+video.addEventListener('playing',()=>{play.hidden=true});video.addEventListener('error',()=>{play.hidden=false});video.addEventListener('ended',()=>{render(15)});
+document.querySelector('#replay').addEventListener('click',start);video.addEventListener('click',start);play.addEventListener('click',start);
+if(reduce){video.removeAttribute('autoplay');video.pause();play.hidden=false;title.textContent='Для тебя:'}else start();
+requestAnimationFrame(tick);
+</script>
+</body></html>
